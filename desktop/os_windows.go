@@ -229,7 +229,7 @@ func openWindow(dir, url string, w, h int) {
 	}
 	c := exec.Command(b, "--app="+url, "--user-data-dir="+filepath.Join(dir, "window"), fmt.Sprintf("--window-size=%d,%d", w, h),
 		"--no-first-run", "--no-default-browser-check", "--disable-sync", "--disable-background-timer-throttling",
-		"--disable-backgrounding-occluded-windows", "--disable-features=msSleepingTabs,msEdgeSidebarV2,Translate")
+		"--disable-backgrounding-occluded-windows", "--autoplay-policy=no-user-gesture-required", "--disable-features=msSleepingTabs,msEdgeSidebarV2,Translate")
 	if c.Start() != nil {
 		return
 	}

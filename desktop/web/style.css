@@ -46,3 +46,4 @@ h2{font-size:16px;margin:0 0 8px;color:var(--navy)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .pair{padding:26px 24px}.pair img{height:52px;display:block;margin-bottom:28px}.pair h1{font-size:22px;color:var(--navy);margin:0 0 6px}.pair ol{padding-inline-start:20px;margin:14px 0 22px}.pair input{font-size:26px;text-align:center;letter-spacing:5px;direction:ltr;text-transform:uppercase;font-weight:600;margin-bottom:12px}.pair button{width:100%}.pair .num{font-weight:600}
 .sync{font-size:13px;color:var(--mute);padding:0 24px 20px;margin:0}
+.pair .choice{display:block;width:100%;text-align:right;padding:18px 20px;margin-top:12px;border:1px solid var(--line);background:#fff}.pair .choice:hover{background:var(--wash);border-color:var(--sky)}.choice b{display:block;font-size:19px}.choice span{font-weight:400;font-size:14px;color:var(--mute)}.pair details input{margin-top:6px}.pair #back{width:auto;padding:6px 14px}

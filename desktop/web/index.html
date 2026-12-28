@@ -1,7 +1,11 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>وصلة</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"></head>
-<body><form class="pair" id="pair" hidden><img src="/logo.svg" alt="وصلة"><h1>اربط الجهاز بحسابك</h1>
-<ol><li>ادخل على الموقع كموظف: <span class="num" id="site"></span></li><li>اضغط "كود ربط الجهاز".</li><li>اكتب الكود هنا.</li></ol>
-<label for="code">كود الربط</label><input id="code" maxlength="12" autocomplete="off" spellcheck="false" required><button class="primary">اربط الجهاز</button><p class="err" id="perr" role="alert"></p></form><div class="emp" id="emp" hidden>
+<body><div class="pair" id="pick" hidden><img src="/logo.svg" alt="وصلة"><h1>هتدخل كـ إيه؟</h1>
+<button class="choice" id="asadmin"><b>أدمن</b><span>متابعة الفريق والتقارير، بيوزر وباسورد</span></button>
+<button class="choice" id="asemp"><b>موظف</b><span>تسجيل دوامك، بحساب Gmail</span></button><p class="err" id="kerr" role="alert"></p></div>
+<form class="pair" id="pair" hidden><img src="/logo.svg" alt="وصلة"><h1>اربط الجهاز بحسابك</h1>
+<p>ادخل بنفس الـ Gmail اللي المسؤول ضافك بيه، والجهاز هيتربط لوحده.</p><button type="button" class="primary" id="gmail">ادخل بحساب Gmail</button><p class="err" id="perr" role="alert"></p>
+<details class="privacy"><summary>معايا كود ربط</summary><label for="code">كود الربط</label><input id="code" maxlength="12" autocomplete="off" spellcheck="false" required><button>اربط بالكود</button></details>
+<p class="privacy"><button type="button" id="back">رجوع</button></p></form><div class="emp" id="emp" hidden>
 <header class="hero off" id="hero"><img id="logo" src="/logo.svg" alt="وصلة">
 <p class="status"><span class="dot"></span><span id="label" role="status">المتابعة مقفولة</span></p>
 <div class="clock"><span class="num" id="clock">0:00:00</span></div><small id="sub"></small>

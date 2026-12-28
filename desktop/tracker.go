@@ -60,6 +60,7 @@ const (
 	maxGap    = 10 * time.Second // أكتر من كده يبقى الجهاز كان نايم
 	graceGone = 20 * time.Second
 	keepDays  = 60
+	idleQuit  = 16 * time.Minute // يستنى الموظف يكمّل الدخول بـ Gmail ويرجع
 	idleAfter = 10 * time.Minute // من غير ماوس أو كيبورد
 	noApp     = "مفيش برنامج مفتوح"
 	lockedApp = "الجهاز مقفول"
@@ -366,7 +367,7 @@ func (t *Tracker) Loop(quit func()) {
 	for now := range time.Tick(2 * time.Second) {
 		t.Tick(now)
 		t.mu.Lock()
-		idle := t.all == 0 && t.mode == "off" && now.Sub(t.allGone) > 60*time.Second
+		idle := t.all == 0 && t.mode == "off" && now.Sub(t.allGone) > idleQuit
 		t.mu.Unlock()
 		if idle {
 			quit()

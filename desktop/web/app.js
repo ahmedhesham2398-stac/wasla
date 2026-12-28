@@ -1,7 +1,7 @@
-let st,lastApps=0;
+const PM=location.hash.match(/^#pair=([A-Z0-9]{8})\.([0-9a-f]{32})$/);history.replaceState(null,'','/');let emp=!!PM,st,lastApps=0;
 const acts={off:[['start','ابدأ الشغل']],working:[['break','بريك'],['end','خلصت الشغل']],break:[['resume','رجعت أشتغل'],['end','خلصت الشغل']]};
 function draw(s){
-  st=s;$('pair').hidden=s.linked;$('emp').hidden=!s.linked;$('site').textContent=s.site.replace('https://','');if(!s.linked&&s.syncErr&&!$('perr').textContent)$('perr').textContent=s.syncErr;
+  st=s;$('pair').hidden=s.linked||!emp;$('pick').hidden=s.linked||emp;$('emp').hidden=!s.linked;if(!s.linked&&s.syncErr&&!$('perr').textContent)$('perr').textContent=s.syncErr;
   $('sync').textContent=s.syncErr?s.syncErr+'. شغلك محفوظ وهيتبعت لما الاتصال يرجع.':s.syncedMs?'آخر تحديث للموقع '+clock(s.syncedMs):'';
   $('hero').className='hero '+s.mode;$('logo').src=s.mode==='off'?'/logo.svg':'/logo-white.svg';
   $('label').textContent=s.idle?'مفيش حركة من '+clock(s.sinceMs):LABEL[s.mode]+(s.mode==='working'?' من '+clock(s.sinceMs):'');$('clock').textContent=hms(s.workMs);
@@ -20,3 +20,8 @@ const es=new EventSource('/api/stream?who=employee');
 es.onmessage=e=>draw(JSON.parse(e.data));
 es.onerror=()=>{$('label').textContent='البرنامج وقف، اقفل الشباك وافتح وصلة تاني'};
 es.onopen=()=>{$('err').textContent=''};
+const run=async(e,f)=>{$(e).textContent='';try{await f()}catch(x){$(e).textContent=x.message}};
+$('asemp').onclick=()=>{emp=true;draw(st)};$('back').onclick=()=>{emp=false;$('perr').textContent='';draw(st)};
+$('asadmin').onclick=()=>run('kerr',async()=>{await post('/api/admin');setTimeout(()=>window.close(),1500)});
+$('gmail').onclick=()=>run('perr',async()=>{location.href=(await post('/api/link')).url});
+if(PM)run('perr',async()=>{$('perr').textContent='بيربط الجهاز...';const s=await post('/api/pair',{code:PM[1],state:PM[2]});$('perr').textContent='';draw(s)});

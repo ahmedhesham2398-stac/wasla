@@ -15,7 +15,7 @@ label{display:block;font-size:13px;color:var(--mute)}h1,h2,h3{color:var(--navy);
 .login aside{background:var(--navy);display:flex;align-items:center;justify-content:center;padding:40px}.login aside img{width:min(300px,60%)}
 .login main{display:flex;flex-direction:column;justify-content:center;padding:40px clamp(24px,7vw,110px)}
 .login h1{font-size:28px;margin:22px 0 4px}.login .primary{padding:14px;font-size:16px;margin-top:22px}
-.tabs{display:flex;border-bottom:1px solid var(--line)}.tabs button{background:none;border-radius:0;padding:12px 18px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+.get{margin-top:22px}.get summary{cursor:pointer;font-weight:600;color:var(--navy)}.get button{margin-top:10px}.stack{display:grid;gap:14px;margin-top:18px}.stack input{padding:12px}.login .stack .primary{margin-top:4px}.tabs{display:flex;border-bottom:1px solid var(--line)}.tabs button{background:none;border-radius:0;padding:12px 18px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
 .tabs button[aria-selected=true]{color:var(--navy);border-color:var(--navy)}
 .top{background:var(--navy);color:#fff;padding:13px clamp(16px,3vw,34px);display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap}.top img{height:42px;margin-inline-end:10px}
 .top a{color:#fff;text-decoration:none;font-weight:600;padding:6px 2px;border-bottom:2px solid transparent}.top a[aria-current]{border-color:var(--sky)}

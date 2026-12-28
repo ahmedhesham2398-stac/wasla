@@ -1,7 +1,9 @@
 package main
 
 import (
+	"crypto/rand"
 	"embed"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io/fs"
@@ -9,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 )
 
@@ -98,19 +101,52 @@ func routes(t *Tracker) http.Handler {
 		writeJSON(w, d)
 	})
 	m.HandleFunc("POST /api/pair", func(w http.ResponseWriter, r *http.Request) {
-		var q struct{ Code string }
+		var q struct{ Code, State string }
 		json.NewDecoder(r.Body).Decode(&q)
+		// الربط التلقائي لازم يكون راجع من طلب طلع من البرنامج نفسه
+		if q.State != "" && !useState(q.State) {
+			fail(w, "طلب الربط انتهى، جرّب تاني")
+			return
+		}
 		if err := t.Pair(q.Code); err != nil {
 			fail(w, err.Error())
 			return
 		}
 		writeJSON(w, t.State(time.Now()))
 	})
+	m.HandleFunc("POST /api/link", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]string{"url": server + "/?as=employee&app=" + newState()})
+	})
+	m.HandleFunc("POST /api/admin", func(w http.ResponseWriter, r *http.Request) {
+		openWindow(t.dir, server+"/?as=admin", 1280, 860)
+		writeJSON(w, map[string]bool{"ok": true})
+	})
 	m.HandleFunc("POST /api/open", func(w http.ResponseWriter, r *http.Request) {
 		openWindow(t.dir, base()+"/", 430, 800)
 		writeJSON(w, map[string]bool{"ok": true})
 	})
 	return guard(m)
+}
+
+var stateMu sync.Mutex
+var pairState string
+var pairUntil time.Time
+
+func newState() string {
+	b := make([]byte, 16)
+	rand.Read(b)
+	stateMu.Lock()
+	defer stateMu.Unlock()
+	pairState, pairUntil = hex.EncodeToString(b), time.Now().Add(15*time.Minute)
+	return pairState
+}
+
+func useState(s string) bool {
+	stateMu.Lock()
+	defer stateMu.Unlock()
+	ok := pairState != "" && s == pairState && time.Now().Before(pairUntil)
+	pairState = ""
+	return ok
 }
 
 func main() {
