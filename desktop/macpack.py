@@ -13,7 +13,7 @@ for t,n in((b'ic07',128),(b'ic08',256),(b'ic09',512)):
     d=open(p,'rb').read();ic+=t+struct.pack('>I',len(d)+8)+d
 icns=b'icns'+struct.pack('>I',len(ic)+8)+ic
 pl='''<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict>
-<key>CFBundleName</key><string>Wasla</string><key>CFBundleDisplayName</key><string>وصلة</string><key>CFBundleIdentifier</key><string>io.github.ahmedhesham2398-stac.wasla</string><key>CFBundleVersion</key><string>0.3.0</string><key>CFBundleShortVersionString</key><string>0.3.0</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleExecutable</key><string>launch</string><key>CFBundleIconFile</key><string>wasla</string><key>LSMinimumSystemVersion</key><string>12.0</string><key>LSUIElement</key><true/><key>LSArchitecturePriority</key><array><string>arm64</string><string>x86_64</string></array></dict></plist>'''
+<key>CFBundleName</key><string>Wasla</string><key>CFBundleDisplayName</key><string>وصلة</string><key>CFBundleIdentifier</key><string>io.github.ahmedhesham2398-stac.wasla</string><key>CFBundleVersion</key><string>0.4.0</string><key>CFBundleShortVersionString</key><string>0.4.0</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleExecutable</key><string>launch</string><key>CFBundleIconFile</key><string>wasla</string><key>LSMinimumSystemVersion</key><string>12.0</string><key>LSUIElement</key><true/><key>LSArchitecturePriority</key><array><string>arm64</string><string>x86_64</string></array></dict></plist>'''
 run='#!/bin/sh\nD="$(cd "$(dirname "$0")" && pwd)"\nnohup "$D/wasla" >/dev/null 2>&1 &\n'
 txt='''وصلة لماك - نسخة تجريبية 0.3 (macOS 12 أو أحدث، ومحتاج Google Chrome أو Edge)
 

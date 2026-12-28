@@ -6,10 +6,10 @@ OutFile "dist/Wasla-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Wasla"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-VIProductVersion "0.3.0.0"
+VIProductVersion "0.4.0.0"
 VIAddVersionKey "ProductName" "Wasla"
 VIAddVersionKey "FileDescription" "Wasla Setup"
-VIAddVersionKey "FileVersion" "0.3.0"
+VIAddVersionKey "FileVersion" "0.4.0"
 VIAddVersionKey "LegalCopyright" "Wasla"
 !define MUI_ICON "dist/wasla.ico"
 !define MUI_UNICON "dist/wasla.ico"
@@ -32,7 +32,7 @@ Section
   CreateShortcut "$SMPROGRAMS\وصلة.lnk" "$INSTDIR\Wasla.exe"
   WriteRegStr HKCU "${UK}" "DisplayName" "وصلة"
   WriteRegStr HKCU "${UK}" "DisplayIcon" "$INSTDIR\Wasla.exe"
-  WriteRegStr HKCU "${UK}" "DisplayVersion" "0.3.0"
+  WriteRegStr HKCU "${UK}" "DisplayVersion" "0.4.0"
   WriteRegStr HKCU "${UK}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKCU "${UK}" "NoModify" 1
   WriteRegDWORD HKCU "${UK}" "NoRepair" 1

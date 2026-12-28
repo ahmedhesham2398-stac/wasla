@@ -1,7 +1,7 @@
 'use strict';
 const U=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(U)||(/Macintosh/.test(U)&&navigator.maxTouchPoints>1),inApp=/FBAN|FBAV|Instagram|WhatsApp|; wv\)/.test(U)||(ios&&!/Safari\//.test(U));
 let dev=ios?'ios':/Android/.test(U)?'android':/Macintosh/.test(U)?'mac':'win',bip=null;
-const G='ادخل بنفس الـ Gmail اللي المسؤول ضافك بيه، واقرا الموافقة ووافق.',S='اضغط "ابدأ الشغل" أول الدوام، و"بريك" لما تقوم، و"خلصت الشغل" في الآخر.';
+const G='ادخل بالإيميل والباسورد بتوعك، واقرا الموافقة ووافق. أول مرة؟ اعمل الباسورد من لينك الدعوة اللي جالك من المسؤول.',S='اضغط "ابدأ الشغل" أول الدوام، و"بريك" لما تقوم، و"خلصت الشغل" في الآخر.';
 const D={
   win:{n:'ويندوز',b:['نزّل برنامج ويندوز','download/Wasla-Setup.exe',true],s:['افتح الملف اللي نزل. لو ويندوز طلع تحذير، اضغط More info وبعدها Run anyway، لأن البرنامج لسه من غير شهادة توقيع.','افتح "وصلة" من سطح المكتب، واختار "موظف".',G,S]},
   mac:{n:'ماك',b:['نزّل برنامج ماك (تجريبي)','download/Wasla-Mac.zip',true],s:['لازم يكون عندك Google Chrome أو Edge.','افتح الملف واسحب Wasla لمجلد Applications، وافتحه.','لو ماك رفض: System Settings، ثم Privacy & Security، وانزل تحت واضغط Open Anyway.','اختار "موظف".',G,S]},
