@@ -14,5 +14,7 @@ function draw(){
   const a=el('a','btn primary big',d.b[0]);a.href=d.b[1];if(d.b[2])a.download='';const o=el('ol');for(const s of d.s)o.append(el('li','',s));
   const w=ph&&inApp?el('p','panel','إنت فاتح اللينك من جوه تطبيق تاني. افتحه من '+(dev==='ios'?'Safari':'Chrome')+' عشان يتثبت.'):'';
   const i=dev==='android'&&bip?el('button','primary big','ثبّت التطبيق'):'';if(i)i.onclick=()=>{bip.prompt();bip=null;draw()};
-  B.replaceChildren(...(ph?[w,i,o,a]:[a,o]).filter(Boolean))}
+  const f=el('div','panel');f.hidden=true;f.append(el('b','','ضغطت ومانزلش؟'));const q=el('ol');for(const x of['اضغط Ctrl وJ مع بعض، هتفتح صفحة التنزيلات.','Chrome: دوس على السهم أو الـ 3 نقط جنب Wasla-Setup، واختار Keep أو "الاحتفاظ".','Edge: دوس على الـ 3 نقط جنب الملف، ثم Keep، ثم Show more، ثم Keep anyway.','لو فاتح اللينك من جوه واتساب أو ماسنجر، انسخه وافتحه في Chrome أو Edge.'])q.append(el('li','',x));f.append(q);
+  if(dev==='win')a.addEventListener('click',()=>{f.hidden=false});
+  B.replaceChildren(...(ph?[w,i,o,a]:[a,f,o]).filter(Boolean))}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;draw()});draw();
