@@ -64,12 +64,12 @@ function login(msg){
     return h('form',{cls:'stack',onsubmit:async e=>{e.preventDefault();b.disabled=true;err.textContent='';try{const{error}=await sb.auth.signInWithPassword({email:mail(u.value),password:p.value});if(error)err.textContent=error.status===400?'اليوزر أو الباسورد غلط':error.status===429?'محاولات كتير، استنى شوية':'الموقع مش بيرد دلوقتي، جرّب تاني';else{location.hash='live';await boot()}}finally{b.disabled=false}}},ul,pl,b)};
   const draw=()=>{const ad=who==='admin';tabs.forEach((b,i)=>b.setAttribute('aria-selected',String((i?'employee':'admin')===who)));title.textContent=ad?'متابعة الفريق كله':'دوامك وشغلك إنت بس';note.textContent=ad?'باليوزر والباسورد بتوع المسؤول.':'ادخل بنفس الـ Gmail اللي المسؤول ضافك بيه.';box.replaceChildren(ad?admin():google())};draw();
   split(h('div',{cls:'tabs',role:'tablist'},tabs),title,note,box,err,SS.get('wasla-as')?null:getApp())}
-function setup(token){
-  const[u,ul]=field('اليوزر (إنجليزي أو أرقام)',{required:true,dir:'ltr',minlength:3,maxlength:30,autocomplete:'username',autocapitalize:'none',spellcheck:'false'}),[p,pl]=field('الباسورد (10 حروف على الأقل)',{type:'password',required:true,dir:'ltr',minlength:10,maxlength:72,autocomplete:'new-password'}),[r,rl]=field('الباسورد تاني',{type:'password',required:true,dir:'ltr',autocomplete:'new-password'}),b=h('button',{cls:'primary'},'اعمل حساب الأدمن');
+function setup(token,name){
+  const[u,ul]=field('اليوزر (إنجليزي أو أرقام)',{required:true,dir:'ltr',minlength:3,maxlength:30,value:name||'',autocomplete:'username',autocapitalize:'none',spellcheck:'false'}),[p,pl]=field('الباسورد (10 حروف على الأقل)',{type:'password',required:true,dir:'ltr',minlength:10,maxlength:72,autocomplete:'new-password'}),[r,rl]=field('الباسورد تاني',{type:'password',required:true,dir:'ltr',autocomplete:'new-password'}),b=h('button',{cls:'primary'},'اعمل حساب الأدمن');
   const f=h('form',{cls:'stack'},ul,pl,rl,b,h('p',{cls:'err',role:'alert'}));
   f.onsubmit=act(b,async()=>{if(p.value!==r.value)throw new Error('الباسوردين مش زي بعض');let x,j;try{x=await fetch(sb.fnUrl,{method:'POST',headers:{'Content-Type':'application/json',apikey:sb.key},body:JSON.stringify({token,username:u.value,password:p.value})});j=await x.json()}catch{throw new Error('الموقع مش بيرد دلوقتي، جرّب تاني')}if(!x.ok)throw new Error(j.error||'حصلت مشكلة');
     const{error}=await sb.auth.signInWithPassword({email:mail(u.value),password:p.value});history.replaceState(null,'',location.pathname+'#live');if(error)return login('الحساب اتعمل، ادخل بيه دلوقتي');await boot()});
-  split(h('h1',null,'اعمل حساب الأدمن'),h('p',{cls:'mute'},'اختار اليوزر والباسورد اللي هتدخل بيهم. احفظهم عندك، والباسورد محدش غيرك هيعرفه.'),f)}
+  split(h('h1',null,'اعمل حساب الأدمن'),h('p',{cls:'mute'},'اختار اليوزر والباسورد اللي هتدخل بيهم. احفظهم عندك، والباسورد محدش غيرك هيعرفه.'),f);if(name)p.focus()}
 async function account(){
   const[o,ol]=field('الباسورد الحالي',{type:'password',required:true,dir:'ltr',autocomplete:'current-password'}),[p,pl]=field('الباسورد الجديد',{type:'password',required:true,dir:'ltr',minlength:10,maxlength:72,autocomplete:'new-password'}),b=h('button',{cls:'primary'},'غيّر الباسورد'),{data:{user}}=await sb.auth.getUser(),f=h('form',{cls:'stack panel narrow'},ol,pl,b,h('p',{cls:'err',role:'alert'}));
   f.onsubmit=act(b,async()=>{if((await sb.auth.signInWithPassword({email:user.email,password:o.value})).error)throw new Error('الباسورد الحالي غلط');const{error}=await sb.auth.updateUser({password:p.value});if(error)throw new Error('الباسورد الجديد ماينفعش، اختار واحد أقوى ومختلف');await sb.auth.signOut({scope:'others'});f.reset();toast('الباسورد اتغير، والأجهزة التانية خرجت')});
@@ -150,7 +150,7 @@ async function route(){
   try{if(me.role==='admin'){if(r==='account'){await account();tick=async()=>watch(await rpc('admin_live'))}else if(r==='reports'){await reports(v);tick=async()=>watch(await rpc('admin_live'))}else if(r==='emp'&&id){await emp(v,id);tick=()=>emp.tick()}else{await live(v);tick=()=>live.load()}timer=v===view?setInterval(()=>tick().catch(()=>{}),15000):timer}
     else if(r==='reports')await reports(v);else{await mine(v);if(me.consent&&v===view)timer=setInterval(()=>mine.tick().catch(()=>{}),30000)}}catch(x){toast(x.message)}}
 async function boot(){
-  const st=location.hash.match(/^#setup\/([0-9a-f]{64})$/);if(st)return setup(st[1]);
+  const st=location.hash.match(/^#setup\/([0-9a-f]{64})(?:\/([a-z0-9_.-]{3,30}))?$/);if(st)return setup(st[1],st[2]);
   const{data:{session}}=await sb.auth.getSession();if(!session){const q=new URLSearchParams(location.search+'&'+location.hash.slice(1));return login(q.get('error')?'الدخول ماكملش، جرّب تاني':'')}
   try{me=await rpc('whoami')}catch(x){return login(x.message)}
   if(me.role==='none'){const m=session.user.email;await sb.auth.signOut();return login('الحساب '+m+' لسه مش مضاف. كلم المسؤول يضيفك بالـ Gmail ده.')}
