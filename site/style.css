@@ -42,3 +42,4 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}t
 @media(prefers-reduced-motion:reduce){.shake #app{animation:none}.shake .alert{animation:flash .5s 3}}
 @media(max-width:720px){.login{grid-template-columns:1fr;grid-template-rows:180px 1fr}.login main{justify-content:start}.chart{grid-template-columns:96px 1fr 62px;column-gap:9px;font-size:13px}.code{font-size:32px;letter-spacing:5px}.bar input{width:100%}}
 @media print{.top,.np,.toast,.alert{display:none!important}.wrap{padding:0;max-width:none}}
+.steps{padding-top:20px}.steps ol{padding-inline-start:22px}.big{display:inline-block;padding:14px 26px;font-size:17px;margin:4px 0 8px}.btn.primary{color:#fff}.narrow .tabs{margin-top:22px;overflow-x:auto}
