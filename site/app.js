@@ -52,7 +52,7 @@ function login(msg){
   const tabs=[['admin','دخول الأدمن'],['employee','دخول الموظف']].map(([k,t])=>h('button',{role:'tab',onclick:()=>{who=k;draw()}},t));
   const draw=()=>{tabs.forEach((b,i)=>b.setAttribute('aria-selected',String((i?'employee':'admin')===who)));title.textContent=who==='admin'?'متابعة الفريق كله':'دوامك وشغلك إنت بس';note.textContent=who==='admin'?'للمسؤول عن الفريق.':'ادخل بنفس الـ Gmail اللي المسؤول ضافك بيه.'};draw();
   const go=h('button',{cls:'primary',onclick:async()=>{err.textContent='';const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)err.textContent='الدخول بـ Gmail مش متاح دلوقتي'}},'ادخل بحساب Gmail');
-  app.replaceChildren(h('div',{cls:'login'},h('aside',null,h('img',{src:'logo-white.svg',alt:'وصلة'})),h('main',null,h('div',{cls:'tabs',role:'tablist'},tabs),title,note,go,err)))}
+  app.replaceChildren(h('div',{cls:'login'},h('aside',null,h('img',{src:'logo-white.svg',alt:'وصلة'})),h('main',null,h('div',{cls:'tabs',role:'tablist'},tabs),title,note,go,err,h('p',{cls:'mute'},h('a',{href:'privacy.html'},'سياسة الخصوصية')))))}
 
 /* شاشة الأدمن */
 async function live(v){
