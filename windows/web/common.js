@@ -1,0 +1,10 @@
+const $=id=>document.getElementById(id);
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Wasla':'1'},body:JSON.stringify(b||{})});const j=await r.json();if(!r.ok)throw new Error(j.error||'حصلت مشكلة، جرّب تاني');return j};
+const pad=n=>String(n).padStart(2,'0');
+const hms=v=>{const s=Math.floor(v/1000);return Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)};
+const hm=v=>{const m=Math.floor(v/60000);return Math.floor(m/60)+':'+pad(m%60)};
+const clock=v=>new Date(v).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'});
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const LABEL={off:'المتابعة مقفولة',working:'وقت الشغل، والمتابعة شغالة',break:'بريك، والمتابعة واقفة'};
+const byApp=segs=>{const m=new Map();for(const s of segs)if(s.kind==='app')m.set(s.app,(m.get(s.app)||0)+s.end-s.start);return[...m].sort((a,b)=>b[1]-a[1])};
+const t12=s=>clock(new Date('2026-01-01T'+s+':00'));
