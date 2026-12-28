@@ -13,10 +13,10 @@ const chime=()=>tone([660,880],.14,.18);
 
 /* توصيل لحظي: الإشارة مفيهاش محتوى، ولو وقفت بنسأل كل شوية */
 function listen(sb,cb){
-  let topic=null,ch=null,ok=false,t=null,dead=false,busy=false,again=false;
-  const hit=async()=>{if(dead)return;if(busy){again=true;return}busy=true;clearTimeout(t);try{await cb()}catch{}busy=false;if(again){again=false;return hit()}t=setTimeout(hit,ok?25000:5000)};
+  let topic=null,ch=null,ok=false,got=false,t=null,dead=false,busy=false,again=false;
+  const hit=async()=>{if(dead)return;if(busy){again=true;return}busy=true;clearTimeout(t);try{await cb()}catch{}busy=false;if(again){again=false;return hit()}t=setTimeout(hit,ok&&got?25000:5000)};
   document.addEventListener('visibilitychange',()=>document.hidden||hit());
-  return{hit,topic(x){if(!x||x===topic||!sb)return;topic=x;if(ch)sb.removeChannel(ch);ch=sb.channel(x).on('broadcast',{event:'ping'},hit).subscribe(s=>{ok=s==='SUBSCRIBED'})},stop(){dead=true;clearTimeout(t);if(ch)sb.removeChannel(ch)}}}
+  return{hit,topic(x){if(!x||x===topic||!sb)return;topic=x;if(ch)sb.removeChannel(ch);ch=sb.channel(x).on('broadcast',{event:'ping'},()=>{got=true;hit()}).subscribe(s=>{ok=s==='SUBSCRIBED'})},stop(){dead=true;clearTimeout(t);if(ch)sb.removeChannel(ch)}}}
 
 /* المكالمة */
 function phone({api,adm}){
@@ -60,7 +60,7 @@ function talk({api,adm,emp,root,call,onUnread}){
     const d=dy(m.at);if(d!==day){day=d;list.append(E('div','dsep',d))}
     if(m.kind==='call'){list.append(E('div','csep',CT[m.body]+(m.secs?' '+ss(m.secs):'')+'، '+tm(m.at)));return}
     const w=E('div','msg '+(m.mine?'me':'you')),f=E('small','',tm(m.at));
-    if(m.kind==='text')w.append(E('p','',m.body));else{const b=B('▶ رسالة صوتية '+ss(m.secs),'vplay',()=>safe(async()=>{b.disabled=true;try{const a=await api('audio',{...P,id:m.id});if(!a)throw new Error('التسجيل اتمسح، التسجيلات بتفضل 14 يوم');const u=Uint8Array.from(atob(a.data),c=>c.charCodeAt(0)),p=E('audio');p.controls=true;p.src=URL.createObjectURL(new Blob([u],{type:a.mime}));b.replaceWith(p);p.play().catch(()=>{})}finally{b.disabled=false}}));w.append(b)}
+    if(m.kind==='text')w.append(E('p','',m.body));else{const b=B('▶ رسالة صوتية '+ss(m.secs),'vplay',()=>safe(async()=>{b.disabled=true;try{const a=await api('audio',{...P,id:m.id});if(!a)throw new Error('التسجيل اتمسح، التسجيلات بتفضل 90 يوم');const u=Uint8Array.from(atob(a.data),c=>c.charCodeAt(0)),p=E('audio');p.controls=true;p.src=URL.createObjectURL(new Blob([u],{type:a.mime}));b.replaceWith(p);p.play().catch(()=>{})}finally{b.disabled=false}}));w.append(b)}
     w.append(f);list.append(w);if(m.mine)rows.set(m.id,[f,m.at])}
   async function refresh(){
     const r=await api('get',{...P,after:last}),end=list.scrollHeight-list.scrollTop-list.clientHeight<80;let fresh=false;

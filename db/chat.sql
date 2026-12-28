@@ -82,11 +82,8 @@ begin
     if op = 'text' and (b = '' or length(b) > 2000) then raise exception 'الرسالة فاضية أو طويلة'; end if;
     if op = 'voice' and (coalesce(p->>'mime','') !~ '^audio/[a-z0-9.+-]+(;[ ]?codecs=[a-zA-Z0-9.,"-]+)?$' or coalesce(length(p->>'data'),0) not between 100 and 900000 or p->>'data' !~ '^[A-Za-z0-9+/=]+$') then raise exception 'التسجيل مش سليم'; end if;
     insert into public.messages (employee_id, from_admin, kind, body, secs) values (emp, adm, op, b, case when op = 'voice' then least(60, greatest(1, coalesce((p->>'secs')::int, 1))) else 0 end) returning id into mid;
-    if op = 'voice' then
-      insert into public.voices values (mid, p->>'mime', p->>'data');
-      delete from public.voices v using public.messages m where m.id = v.message_id and m.at < now() - interval '14 days';
-    end if;
-    if random() < 0.02 then delete from public.messages where at < now() - interval '70 days'; delete from public.calls where at < now() - interval '1 day'; end if;
+    if op = 'voice' then insert into public.voices values (mid, p->>'mime', p->>'data'); end if;
+    if random() < 0.02 then delete from public.messages where at < now() - interval '90 days'; delete from public.calls where at < now() - interval '1 day'; end if;
     perform public.chat_ping(emp);
     return json_build_object('id', mid);
   elsif op = 'call' and adm then

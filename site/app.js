@@ -48,7 +48,7 @@ function shell(cur,...body){
   const adm=me.role==='admin',L=(k,t)=>h('a',{href:'#'+k,'aria-current':cur===k?'page':null},t);
   let snd=null;if(adm){snd=h('button',{cls:A.on?'':'warn'});const p=()=>{snd.textContent=!A.on?'شغّل صوت التنبيه':A.mute?'الصوت مقفول':'الصوت شغال';snd.className=A.on&&!A.mute?'':'warn'};p();
     snd.onclick=async()=>{if(!A.on){await soundOn();A.mute=false;siren()}else A.mute=!A.mute;try{localStorage.setItem('wasla-mute',A.mute?'1':'0')}catch{}p()}}
-  app.replaceChildren(h('header',{cls:'top'},h('img',{src:'logo-white.svg',alt:'وصلة'}),adm?[L('live','الموظفين'),T.link(L('chat','المحادثات')),L('reports','التقارير'),L('account','حسابي')]:[L('me','يومي'),T.link(L('chat','المحادثة')),L('reports','تقاريري')],h('span',{cls:'sp'}),snd,h('button',{onclick:async()=>{await sb.auth.signOut({scope:'local'});location.hash='';location.reload()}},'خروج')),h('div',{cls:'wrap'},...body))}
+  app.replaceChildren(h('header',{cls:'top'},h('img',{src:'logo-white.svg',alt:'وصلة'}),adm?[L('live','الموظفين'),T.link(L('chat','المحادثات')),L('reports','التقارير'),L('ai','مساعد Claude'),L('account','حسابي')]:[L('me','يومي'),T.link(L('chat','المحادثة')),L('reports','تقاريري')],h('span',{cls:'sp'}),snd,h('button',{onclick:async()=>{await sb.auth.signOut({scope:'local'});location.hash='';location.reload()}},'خروج')),h('div',{cls:'wrap'},...body))}
 
 const field=(l,p)=>{const x=h('input',p);return[x,h('label',null,l,x)]};
 const split=(...c)=>app.replaceChildren(h('div',{cls:'login'},h('aside',null,h('img',{src:'logo-white.svg',alt:'وصلة'})),h('main',null,...c,h('p',{cls:'mute'},h('a',{href:'privacy.html'},'سياسة الخصوصية')))));
@@ -99,11 +99,24 @@ const T={n:0,badge:null,list:[],conv:null,l:null,ph:null,by:{},
       if(T.ph.busy()&&T.ph.emp()&&T.conv?.id!==T.ph.emp())await T.ph.update((await T.api('get',{emp:T.ph.emp(),after:9e15})).call)});
     await T.l.hit()}};
 async function chat(v,id){
-  if(me.role!=='admin'){shell('chat',h('div',{cls:'bar'},h('h1',null,'المحادثة مع المسؤول')),T.box,h('p',{cls:'mute'},'المحادثة دي بينك وبين المسؤول بس. المكالمات مش بتتسجل، والرسايل الصوتية بتتمسح بعد 14 يوم.'));T.own.show(true);return}
+  if(me.role!=='admin'){shell('chat',h('div',{cls:'bar'},h('h1',null,'المحادثة مع المسؤول')),T.box,h('p',{cls:'mute'},'المحادثة دي بينك وبين المسؤول بس. المكالمات مش بتتسجل، والرسايل بتتمسح بعد 90 يوم.'));T.own.show(true);return}
   const nav=h('nav',{'aria-label':'الموظفين'}),sec=h('section'),c=T.conv={id,talk:null,side(){nav.replaceChildren(...(T.list.length?T.list.map(x=>h('a',{href:'#chat/'+x.id,'aria-current':x.id===id?'true':null},h('b',null,x.name),x.unread&&x.id!==id?h('span',{cls:'cnt'},x.unread):null,h('small',null,!x.kind?'ابدأ المحادثة':(x.mine&&x.kind!=='call'?'إنت: ':'')+(x.kind==='voice'?'رسالة صوتية':x.kind==='call'?'مكالمة':x.body)))):[h('p',{cls:'mute'},'الموظف بيظهر هنا بعد ما يعمل حسابه.')]))}};c.side();
   const e=T.list.find(x=>x.id===id);
   if(e){const root=h('div');sec.append(h('div',{cls:'bar'},h('h1',null,e.name),h('span',{cls:'sp'}),h('button',{type:'button',cls:'primary',onclick:()=>T.ph.start(id,e.name)},'اتصال صوت'),h('a',{cls:'btn',href:'#emp/'+id},'شغله النهارده')),root);c.talk=Wasla.talk({api:T.api,adm:true,emp:id,root,call:T.ph})}else sec.append(h('p',{cls:'mute'},'اختار موظف من القائمة. كل محادثة منفصلة، ومحدش من الموظفين بيشوف محادثة غيره.'));
   shell('chat',e?h('p',{cls:'only-m'},h('a',{href:'#chat'},'كل المحادثات')):null,h('div',{cls:'talks'+(e?' one':'')},nav,sec));c.talk?.show(true)}
+
+/* مساعد Claude: للأدمن بس، ومش بياخد بيانات الموظفين */
+async function ai(v){
+  const list=h('div',{cls:'msgs','aria-live':'polite'}),err=h('p',{cls:'err',role:'alert'}),ta=h('textarea',{rows:2,maxlength:4000,placeholder:'اكتب فكرة أو سؤال عن تطوير وصلة','aria-label':'رسالتك لمساعد Claude'}),go=h('button',{type:'button',cls:'primary'},'ابعت'),brief=h('button',{type:'button'},'جهّز طلب تطوير');let busy=false;
+  const add=(r,t)=>{const m=h('div',{cls:'msg '+(r==='user'?'me':'you')},h('p',null,t));if(r==='assistant'){const c=h('button',{type:'button',cls:'copy'},'انسخ');c.onclick=async()=>{try{await navigator.clipboard.writeText(t);toast('اتنسخ')}catch{toast('ماقدرتش أنسخ، حدد النص بإيدك')}};m.append(c)}list.querySelector('.none')?.remove();list.append(m);list.scrollTop=list.scrollHeight;return m};
+  const empty=()=>list.replaceChildren(h('p',{cls:'mute none'},'ناقش أي فكرة لتطوير وصلة. مثال: "عاوز أضيف طلبات إجازة، إيه أبسط طريقة؟"'));
+  const send=async t=>{if(busy||!t)return;busy=true;go.disabled=brief.disabled=true;err.textContent='';const m=add('user',t),w=h('div',{cls:'msg you mute'},'Claude بيفكر...');list.append(w);list.scrollTop=list.scrollHeight;
+    try{const{data:{session}}=await sb.auth.getSession();let r,j;try{r=await fetch(sb.fnUrl.replace('admin-setup','admin-ai'),{method:'POST',headers:{'Content-Type':'application/json',apikey:sb.key,Authorization:'Bearer '+session.access_token},body:JSON.stringify({message:t})});j=await r.json()}catch{throw new Error('مفيش اتصال، جرّب تاني')}if(!r.ok)throw new Error(j.error||'حصلت مشكلة');w.remove();add('assistant',j.reply)}
+    catch(x){w.remove();m.remove();if(!list.childNodes.length)empty();if(!ta.value)ta.value=t;err.textContent=x.message}finally{busy=false;go.disabled=brief.disabled=false}};
+  const typed=()=>{const t=ta.value.trim();if(!t||busy)return;ta.value='';send(t)};go.onclick=typed;brief.onclick=()=>send('جهّز اللي اتفقنا عليه كطلب تطوير واحد واضح أنسخه وأبعته للمطور.');
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!PHONE){e.preventDefault();typed()}};
+  shell('ai',h('div',{cls:'bar'},h('h1',null,'مساعد Claude'),h('span',{cls:'sp'}),sure('ابدأ محادثة جديدة','هتتمسح المحادثة دي، اضغط تاني',async()=>{await rpc('ai_clear');empty()})),list,h('div',{cls:'compose'},ta,go,brief),err,h('p',{cls:'mute'},'بيناقش ويقترح بس، مش بيعدل التطبيق بنفسه. ومش بيشوف بيانات الموظفين ولا محادثاتهم، فماتكتبش فيه بيانات خاصة. كل رسالة بتتحسب من رصيدك في Claude API.'));
+  empty();const l=await rpc('ai_history');if(v===view)l.forEach(x=>add(x.role,x.content))}
 
 /* شاشة الأدمن */
 async function live(v){
@@ -178,7 +191,7 @@ async function mine(v){
 async function route(){
   T.conv?.talk?.stop();T.conv=null;T.own?.show(false);
   const v=++view,[r,id]=location.hash.slice(1).split('/');clearInterval(timer);let tick=null;
-  try{if(me.role==='admin'){if(r==='chat'){await chat(v,id);tick=async()=>watch(await rpc('admin_live'))}else if(r==='account'){await account();tick=async()=>watch(await rpc('admin_live'))}else if(r==='reports'){await reports(v);tick=async()=>watch(await rpc('admin_live'))}else if(r==='emp'&&id){await emp(v,id);tick=()=>emp.tick()}else{await live(v);tick=()=>live.load()}timer=v===view?setInterval(()=>tick().catch(()=>{}),15000):timer}
+  try{if(me.role==='admin'){if(r==='ai'){await ai(v);tick=async()=>watch(await rpc('admin_live'))}else if(r==='chat'){await chat(v,id);tick=async()=>watch(await rpc('admin_live'))}else if(r==='account'){await account();tick=async()=>watch(await rpc('admin_live'))}else if(r==='reports'){await reports(v);tick=async()=>watch(await rpc('admin_live'))}else if(r==='emp'&&id){await emp(v,id);tick=()=>emp.tick()}else{await live(v);tick=()=>live.load()}timer=v===view?setInterval(()=>tick().catch(()=>{}),15000):timer}
     else if(r==='chat'&&me.consent)await chat(v);else if(r==='reports')await reports(v);else{await mine(v);if(me.consent&&v===view)timer=setInterval(()=>mine.tick().catch(()=>{}),30000)}}catch(x){toast(x.message)}}
 async function boot(){
   const st=location.hash.match(/^#setup\/([0-9a-f]{64})(?:\/([a-z0-9_.-]{3,30}))?$/);if(st)return setup(st[1],st[2]);

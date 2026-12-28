@@ -54,3 +54,4 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}t
 .talks{display:grid;grid-template-columns:270px 1fr;gap:26px}.talks nav a{display:block;padding:11px 12px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.talks nav a[aria-current]{background:var(--wash);border-radius:10px}.talks nav b{color:var(--navy)}.talks nav small{display:block;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:720px){.talks{grid-template-columns:1fr}.talks.one nav{display:none}.talks:not(.one) section{display:none}.msgs{height:calc(100vh - 390px);min-height:240px}.compose{flex-wrap:wrap}.compose textarea{flex:1 0 100%}}
 td a.say{display:block;font-size:13px;font-weight:500;color:var(--blue)}.only-m{display:none;margin:0 0 10px}@media(max-width:720px){.only-m{display:block}}
+.msg .copy{padding:3px 11px;font-size:12.5px;margin-top:7px}
