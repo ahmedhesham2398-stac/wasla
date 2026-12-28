@@ -158,4 +158,4 @@ async function boot(){
   if(me.role==='admin'&&!A.on){try{A.ctx=A.ctx||new AudioContext();A.ctx.resume().catch(()=>{});await new Promise(r=>setTimeout(r,150));A.on=A.ctx.state==='running'}catch{}}
   await route()}
 (async()=>{try{const c=await(await fetch('config.json',{cache:'no-store'})).json();if(!c.url){app.replaceChildren(h('p',{cls:'load'},'الموقع لسه بيتجهز.'));return}
-  sb=supabase.createClient(c.url,c.key,{auth:{flowType:'pkce'}});sb.fnUrl=c.url+'/functions/v1/admin-setup';sb.key=c.key;addEventListener('hashchange',()=>me&&route());await boot()}catch(x){app.replaceChildren(h('p',{cls:'load'},'الموقع مش بيفتح دلوقتي، جرّب كمان شوية.'))}})();
+  sb=supabase.createClient(c.url,c.key,{auth:{flowType:'pkce'}});sb.fnUrl=c.url+'/functions/v1/admin-setup';sb.key=c.key;addEventListener('hashchange',()=>location.hash.startsWith('#setup/')?boot():me&&route());await boot()}catch(x){app.replaceChildren(h('p',{cls:'load'},'الموقع مش بيفتح دلوقتي، جرّب كمان شوية.'))}})();
