@@ -48,7 +48,7 @@ function shell(cur,...body){
   const adm=me.role==='admin',L=(k,t)=>h('a',{href:'#'+k,'aria-current':cur===k?'page':null},t);
   let snd=null;if(adm){snd=h('button',{cls:A.on?'':'warn'});const p=()=>{snd.textContent=!A.on?'شغّل صوت التنبيه':A.mute?'الصوت مقفول':'الصوت شغال';snd.className=A.on&&!A.mute?'':'warn'};p();
     snd.onclick=async()=>{if(!A.on){await soundOn();A.mute=false;siren()}else A.mute=!A.mute;try{localStorage.setItem('wasla-mute',A.mute?'1':'0')}catch{}p()}}
-  app.replaceChildren(h('header',{cls:'top'},h('img',{src:'logo-white.svg',alt:'وصلة'}),adm?[L('live','الموظفين'),L('reports','التقارير'),L('account','حسابي')]:[L('me','يومي'),L('reports','تقاريري')],h('span',{cls:'sp'}),snd,h('button',{onclick:async()=>{await sb.auth.signOut({scope:'local'});location.hash='';location.reload()}},'خروج')),h('div',{cls:'wrap'},...body))}
+  app.replaceChildren(h('header',{cls:'top'},h('img',{src:'logo-white.svg',alt:'وصلة'}),adm?[L('live','الموظفين'),T.link(L('chat','المحادثات')),L('reports','التقارير'),L('account','حسابي')]:[L('me','يومي'),T.link(L('chat','المحادثة')),L('reports','تقاريري')],h('span',{cls:'sp'}),snd,h('button',{onclick:async()=>{await sb.auth.signOut({scope:'local'});location.hash='';location.reload()}},'خروج')),h('div',{cls:'wrap'},...body))}
 
 const field=(l,p)=>{const x=h('input',p);return[x,h('label',null,l,x)]};
 const split=(...c)=>app.replaceChildren(h('div',{cls:'login'},h('aside',null,h('img',{src:'logo-white.svg',alt:'وصلة'})),h('main',null,...c,h('p',{cls:'mute'},h('a',{href:'privacy.html'},'سياسة الخصوصية')))));
@@ -85,12 +85,32 @@ async function account(){
   f.onsubmit=act(b,async()=>{if((await sb.auth.signInWithPassword({email:user.email,password:o.value})).error)throw new Error('الباسورد الحالي غلط');const{error}=await sb.auth.updateUser({password:p.value});if(error)throw new Error('الباسورد الجديد ماينفعش، اختار واحد أقوى ومختلف');await sb.auth.signOut({scope:'others'});f.reset();toast('الباسورد اتغير، والأجهزة التانية خرجت')});
   shell('account',h('div',{cls:'bar'},h('h1',null,'حساب الأدمن')),h('p',null,'اليوزر: ',h('b',{dir:'ltr'},user.email.split('@')[0])),f)}
 
+/* المحادثات */
+const T={n:0,badge:null,list:[],conv:null,l:null,ph:null,by:{},
+  api:(op,p)=>rpc('chat',{op,p:p||{}}),
+  link(a){T.badge=h('span',{cls:'cnt',hidden:true});a.append(T.badge);T.show(T.n);return a},
+  show(n){T.n=n;if(T.badge){T.badge.textContent=n;T.badge.hidden=!n}},
+  async start(){if(T.l||(me.role==='employee'&&!me.consent))return;const adm=me.role==='admin';T.ph=Wasla.phone({api:T.api,adm});
+    if(!adm)T.own=Wasla.talk({api:T.api,adm,root:T.box=h('div'),call:T.ph,onUnread:(n,f)=>{T.show(n);if(f&&(n||document.hidden)){Wasla.chime();toast('رسالة جديدة من المسؤول');Wasla.note('وصلة','رسالة جديدة من المسؤول')}}});
+    T.l=Wasla.listen(sb,async()=>{
+      if(!adm){const r=await T.own.refresh();T.l.topic(r.topic);return}
+      const r=await T.api('inbox');T.l.topic(r.topic);T.list=r.list;for(const x of r.list){const p=T.by[x.id];if(p!=null&&x.unread>p&&!(T.conv?.id===x.id&&!document.hidden)){Wasla.chime();toast('رسالة من '+x.name);Wasla.note(x.name,x.kind==='voice'?'رسالة صوتية':x.body)}T.by[x.id]=x.unread}
+      T.show(r.list.reduce((a,x)=>a+(T.conv?.id===x.id?0:x.unread),0));T.conv?.side();if(T.conv?.talk)await T.conv.talk.refresh();
+      if(T.ph.busy()&&T.ph.emp()&&T.conv?.id!==T.ph.emp())await T.ph.update((await T.api('get',{emp:T.ph.emp(),after:9e15})).call)});
+    await T.l.hit()}};
+async function chat(v,id){
+  if(me.role!=='admin'){shell('chat',h('div',{cls:'bar'},h('h1',null,'المحادثة مع المسؤول')),T.box,h('p',{cls:'mute'},'المحادثة دي بينك وبين المسؤول بس. المكالمات مش بتتسجل، والرسايل الصوتية بتتمسح بعد 14 يوم.'));T.own.show(true);return}
+  const nav=h('nav',{'aria-label':'الموظفين'}),sec=h('section'),c=T.conv={id,talk:null,side(){nav.replaceChildren(...(T.list.length?T.list.map(x=>h('a',{href:'#chat/'+x.id,'aria-current':x.id===id?'true':null},h('b',null,x.name),x.unread&&x.id!==id?h('span',{cls:'cnt'},x.unread):null,h('small',null,!x.kind?'ابدأ المحادثة':(x.mine&&x.kind!=='call'?'إنت: ':'')+(x.kind==='voice'?'رسالة صوتية':x.kind==='call'?'مكالمة':x.body)))):[h('p',{cls:'mute'},'الموظف بيظهر هنا بعد ما يعمل حسابه.')]))}};c.side();
+  const e=T.list.find(x=>x.id===id);
+  if(e){const root=h('div');sec.append(h('div',{cls:'bar'},h('h1',null,e.name),h('span',{cls:'sp'}),h('button',{type:'button',cls:'primary',onclick:()=>T.ph.start(id,e.name)},'اتصال صوت'),h('a',{cls:'btn',href:'#emp/'+id},'شغله النهارده')),root);c.talk=Wasla.talk({api:T.api,adm:true,emp:id,root,call:T.ph})}else sec.append(h('p',{cls:'mute'},'اختار موظف من القائمة. كل محادثة منفصلة، ومحدش من الموظفين بيشوف محادثة غيره.'));
+  shell('chat',e?h('p',{cls:'only-m'},h('a',{href:'#chat'},'كل المحادثات')):null,h('div',{cls:'talks'+(e?' one':'')},nav,sec));c.talk?.show(true)}
+
 /* شاشة الأدمن */
 async function live(v){
   const sum=h('p',{cls:'mute'}),tb=h('tbody'),q=h('input',{type:'search',placeholder:'دوّر على اسم','aria-label':'دوّر على اسم'}),err=h('p',{cls:'err'}),form=h('div');let list=[];
   const draw=()=>{const rank={on:0,stop:1,brk:2,none:3},r=list.filter(e=>e.name.includes(q.value.trim())).map(e=>({e,s:status(e)})).sort((a,b)=>rank[a.s.k]-rank[b.s.k]||a.e.name.localeCompare(b.e.name,'ar'));
     const c=k=>list.filter(e=>status(e).k===k).length;sum.textContent=`نشط ${c('on')}، واقف أو مش متصل ${c('stop')}، بريك ${c('brk')}، بره الشغل ${c('none')}`;
-    tb.replaceChildren(...r.map(({e,s})=>h('tr',{cls:s.k==='stop'?'bad':''},h('td',null,h('a',{href:'#emp/'+e.id},e.name),e.active?null:' (موقوف)'),h('td',null,badge(s)),h('td',null,e.mode==='working'&&!e.stale?e.app||'...':''),h('td',null,N(hm(e.work))),h('td',null,N(hm(e.idleMs))),h('td',null,N(hm(e.brk))),h('td',null,e.first?clock(e.first):''),h('td',null,t12(e.shiftStart)+' - '+t12(e.shiftEnd)))));
+    tb.replaceChildren(...r.map(({e,s})=>h('tr',{cls:s.k==='stop'?'bad':''},h('td',null,h('a',{href:'#emp/'+e.id},e.name),e.active?null:' (موقوف)',e.joined&&e.active?h('a',{cls:'say',href:'#chat/'+e.id},'كلّمه'):null),h('td',null,badge(s)),h('td',null,e.mode==='working'&&!e.stale?e.app||'...':''),h('td',null,N(hm(e.work))),h('td',null,N(hm(e.idleMs))),h('td',null,N(hm(e.brk))),h('td',null,e.first?clock(e.first):''),h('td',null,t12(e.shiftStart)+' - '+t12(e.shiftEnd)))));
     if(!r.length)tb.append(h('tr',null,h('td',{colspan:8},list.length?'مفيش اسم بالشكل ده':'لسه مفيش موظفين. اضغط "إضافة موظف" واكتب اسمه وإيميله.')))};
   q.oninput=draw;
   shell('live',h('div',{cls:'bar'},h('h1',null,'الموظفين دلوقتي'),h('span',{cls:'sp'}),q,h('button',{cls:'primary',onclick:()=>form.replaceChildren(form.firstChild?'':editor(null,async(id,name)=>{form.replaceChildren();toast('اتضاف. ابعتله لينك الدعوة.');await invite(id,name,form);await load()}))},'إضافة موظف')),form,sum,err,
@@ -120,7 +140,7 @@ async function emp(v,id){
   const list=await rpc('admin_live');watch(list);if(v!==view)return;const e=list.find(x=>x.id===id);if(!e)return void(location.hash='live');
   const box=h('div'),nav=dayNav(id,e.name,box),lv=h('div',{cls:'live'}),stb=h('span'),inv=h('div');
   const draw=x=>{stb.replaceChildren(badge(status(x)));lv.hidden=x.mode!=='working'||x.stale;lv.replaceChildren(h('div',null,'شغال على: ',h('b',null,x.app||'...')),h('div',null,'كل البرامج المفتوحة: ',h('b',null,x.open.join('، ')||'...')))};draw(e);
-  shell('live',h('div',{cls:'bar'},h('h1',null,e.name),stb,h('span',{cls:'sp'}),button(e.joined?'لينك باسورد جديد':'لينك الدعوة',async()=>invite(id,e.name,inv),e.joined?'':'primary')),inv,lv,nav.el,h('p',{cls:'err'}),box,h('h2',null,'بيانات الموظف'),editor(e,async()=>{toast('اتحفظ');route()}),
+  shell('live',h('div',{cls:'bar'},h('h1',null,e.name),stb,h('span',{cls:'sp'}),e.joined&&e.active?h('a',{cls:'btn',href:'#chat/'+id},'كلّمه'):'',button(e.joined?'لينك باسورد جديد':'لينك الدعوة',async()=>invite(id,e.name,inv),e.joined?'':'primary')),inv,lv,nav.el,h('p',{cls:'err'}),box,h('h2',null,'بيانات الموظف'),editor(e,async()=>{toast('اتحفظ');route()}),
     h('section',{cls:'bar'},e.device?sure('افصل الجهاز ('+e.device+')','متأكد؟ اضغط تاني',async()=>{await rpc('unlink_device',{emp:id});route()}):h('span',{cls:'mute'},'مفيش جهاز مربوط'),
       button(e.active?'أوقف الموظف':'رجّع الموظف',async()=>{await rpc('save_employee',{emp:id,p_name:e.name,p_email:e.email,p_start:e.shiftStart,p_end:e.shiftEnd,p_active:!e.active});route()}),
       sure('امسح الموظف وكل بياناته','هيتمسح نهائي، اضغط تاني',async()=>{await rpc('delete_employee',{emp:id});location.hash='live'}),h('p',{cls:'err'})));
@@ -156,9 +176,10 @@ async function mine(v){
   mine.tick=async()=>{const o=me.device,x=await rpc('whoami');if(x.role!=='employee')return boot();me=x;if(v!==view)return;st();pn?.draw();if(o!==me.device&&!PHONE)dev();if(nav.isToday())await nav.load()};await nav.load()}
 
 async function route(){
+  T.conv?.talk?.stop();T.conv=null;T.own?.show(false);
   const v=++view,[r,id]=location.hash.slice(1).split('/');clearInterval(timer);let tick=null;
-  try{if(me.role==='admin'){if(r==='account'){await account();tick=async()=>watch(await rpc('admin_live'))}else if(r==='reports'){await reports(v);tick=async()=>watch(await rpc('admin_live'))}else if(r==='emp'&&id){await emp(v,id);tick=()=>emp.tick()}else{await live(v);tick=()=>live.load()}timer=v===view?setInterval(()=>tick().catch(()=>{}),15000):timer}
-    else if(r==='reports')await reports(v);else{await mine(v);if(me.consent&&v===view)timer=setInterval(()=>mine.tick().catch(()=>{}),30000)}}catch(x){toast(x.message)}}
+  try{if(me.role==='admin'){if(r==='chat'){await chat(v,id);tick=async()=>watch(await rpc('admin_live'))}else if(r==='account'){await account();tick=async()=>watch(await rpc('admin_live'))}else if(r==='reports'){await reports(v);tick=async()=>watch(await rpc('admin_live'))}else if(r==='emp'&&id){await emp(v,id);tick=()=>emp.tick()}else{await live(v);tick=()=>live.load()}timer=v===view?setInterval(()=>tick().catch(()=>{}),15000):timer}
+    else if(r==='chat'&&me.consent)await chat(v);else if(r==='reports')await reports(v);else{await mine(v);if(me.consent&&v===view)timer=setInterval(()=>mine.tick().catch(()=>{}),30000)}}catch(x){toast(x.message)}}
 async function boot(){
   const st=location.hash.match(/^#setup\/([0-9a-f]{64})(?:\/([a-z0-9_.-]{3,30}))?$/);if(st)return setup(st[1],st[2]);
   const jn=location.hash.match(/^#join\/([0-9a-f]{64})$/);if(jn){await sb.auth.signOut({scope:'local'});return join(jn[1])}
@@ -167,6 +188,6 @@ async function boot(){
   if(me.role==='none'){const m=session.user.email;await sb.auth.signOut();return login('الحساب '+m+' لسه مش مضاف. كلم المسؤول يضيفك بالإيميل ده.')}
   const as=SS.get('wasla-app');if(as&&me.role==='employee'&&me.consent){SS.set('wasla-app',null);const k=await rpc('new_pair_code');app.replaceChildren(h('p',{cls:'load'},'تمام، بيرجعك للبرنامج...'));location.replace('http://127.0.0.1:47821/#pair='+k+'.'+as);return}
   if(me.role==='admin'&&!A.on){try{A.ctx=A.ctx||new AudioContext();A.ctx.resume().catch(()=>{});await new Promise(r=>setTimeout(r,150));A.on=A.ctx.state==='running'}catch{}}
-  await route()}
+  await T.start().catch(()=>{});await route()}
 (async()=>{try{const c=await(await fetch('config.json',{cache:'no-store'})).json();if(!c.url){app.replaceChildren(h('p',{cls:'load'},'الموقع لسه بيتجهز.'));return}
   sb=supabase.createClient(c.url,c.key,{auth:{flowType:'pkce'}});sb.fnUrl=c.url+'/functions/v1/admin-setup';sb.key=c.key;sb.google=c.google===true;addEventListener('hashchange',()=>/^#(setup|join)\//.test(location.hash)?boot():me&&route());await boot()}catch(x){app.replaceChildren(h('p',{cls:'load'},'الموقع مش بيفتح دلوقتي، جرّب كمان شوية.'))}})();

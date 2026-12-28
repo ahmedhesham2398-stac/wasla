@@ -5,19 +5,21 @@
 <form class="pair" id="pair" hidden><img src="/logo.svg" alt="وصلة"><h1>اربط الجهاز بحسابك</h1>
 <p>ادخل بالإيميل والباسورد بتوعك، والجهاز هيتربط لوحده.</p><button type="button" class="primary" id="gmail">ادخل بحسابي</button><p class="err" id="perr" role="alert"></p>
 <details class="privacy"><summary>معايا كود ربط</summary><label for="code">كود الربط</label><input id="code" maxlength="12" autocomplete="off" spellcheck="false" required><button>اربط بالكود</button></details>
-<p class="privacy"><button type="button" id="back">رجوع</button></p></form><div class="emp" id="emp" hidden>
+<p class="privacy"><button type="button" id="back">رجوع</button></p></form><div class="emp" id="emp" hidden><p class="upd" id="upd" hidden>فيه نسخة جديدة من وصلة. <a id="updl" target="_blank" rel="noopener">نزّلها من هنا</a></p>
 <header class="hero off" id="hero"><img id="logo" src="/logo.svg" alt="وصلة">
 <p class="status"><span class="dot"></span><span id="label" role="status">المتابعة مقفولة</span></p>
 <div class="clock"><span class="num" id="clock">0:00:00</span></div><small id="sub"></small>
 <div class="acts"><button id="a1" class="primary go"></button><button id="a2" hidden></button></div>
 <p class="err" id="err" role="alert"></p></header>
-<main>
+<main><div class="etabs" role="tablist"><button role="tab" id="t1" aria-selected="true">شغلي</button><button role="tab" id="t2" aria-selected="false">المحادثة<span class="cnt" id="cnt" hidden></span></button></div>
+<section id="chat" hidden><div id="talk"></div><p class="privacy">المحادثة بينك وبين المسؤول بس. المكالمات مش بتتسجل، والمايك مش بيفتح غير لما ترد أو تسجل.</p></section>
+<section id="work">
 <div class="now" id="now" hidden><span>البرنامج الظاهر دلوقتي</span><b id="cur"></b></div>
 <h2>برامجك النهارده</h2><ul class="rows" id="apps"></ul>
 <details class="privacy" open><summary>إيه اللي بيتسجل؟</summary>
 <p>أسماء البرامج المفتوحة ومدتها، ومواعيد البداية والبريك والنهاية، والوقت اللي الجهاز فيه من غير حركة أكتر من 10 دقايق. وقت الشغل بس.</p>
-<p>مش بيتسجل: صور الشاشة، اللي بتكتبه أو مكان الماوس، المواقع اللي بتفتحها، عناوين الشبابيك، الملفات والرسائل.</p>
+<p>مش بيتسجل: صور الشاشة، اللي بتكتبه أو مكان الماوس، المواقع اللي بتفتحها، عناوين الشبابيك، ملفاتك ورسايلك في البرامج التانية.</p>
 <p>اللي بيتسجل بيظهر ليك وللمسؤول بس، ومفيش موظف تاني بيشوفه.</p>
-<p>لو قفلت الشباك ده، المتابعة بتقف.</p></details>
+<p>لو قفلت الشباك ده، المتابعة بتقف.</p></details></section>
 </main><p class="sync" id="sync"></p></div>
-<script src="/common.js"></script><script src="/app.js"></script></body></html>
+<script src="/supabase.js"></script><script src="/chat.js"></script><script src="/common.js"></script><script src="/app.js"></script></body></html>

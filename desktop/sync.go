@@ -19,6 +19,8 @@ var server = "https://ahmedhesham2398-stac.github.io/wasla"
 type config struct {
 	URL string `json:"url"`
 	Key string `json:"key"`
+
+	Version string `json:"version"`
 }
 
 var conf config // بيتقري من goroutine واحدة في المرة (confMu)
@@ -88,6 +90,48 @@ func call(fn string, body any) (remote, error) {
 		return r, errors.New(r.Error)
 	}
 	return r, nil
+}
+
+// Chat بيبعت طلب المحادثة بمفتاح الجهاز، فالموظف بيوصل لمحادثته هو بس.
+func (t *Tracker) Chat(op string, p json.RawMessage) ([]byte, error) {
+	t.mu.Lock()
+	tok := t.link.Token
+	t.mu.Unlock()
+	if tok == "" {
+		return nil, errUnlinked
+	}
+	c, err := getConfig()
+	if err != nil {
+		return nil, err
+	}
+	if len(p) == 0 {
+		p = json.RawMessage("{}")
+	}
+	b, _ := json.Marshal(map[string]any{"op": op, "p": p, "token": tok})
+	req, err := http.NewRequest("POST", c.URL+"/rest/v1/rpc/chat", bytes.NewReader(b))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("apikey", c.Key)
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, errors.New("مفيش اتصال بالموقع، اتأكد من النت")
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+	if err == nil && resp.StatusCode == 200 {
+		return raw, nil
+	}
+	var e struct{ Message string }
+	if json.Unmarshal(raw, &e) == nil && resp.StatusCode < 500 {
+		for _, r := range e.Message {
+			if r >= 0x600 && r <= 0x6ff {
+				return nil, errors.New(e.Message)
+			}
+		}
+	}
+	return nil, errors.New("الموقع مش بيرد دلوقتي، جرّب كمان شوية")
 }
 
 func (t *Tracker) linkPath() string { return filepath.Join(t.dir, "link.json") }

@@ -19,6 +19,7 @@ import (
 var webFS embed.FS
 
 const defaultPort = "47821"
+const appVersion = "0.5.0"
 
 var port = defaultPort
 
@@ -37,7 +38,7 @@ func guard(h http.Handler) http.Handler {
 		}
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Frame-Options", "DENY")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; media-src 'self' blob:")
 		h.ServeHTTP(w, r)
 	})
 }
@@ -113,6 +114,31 @@ func routes(t *Tracker) http.Handler {
 			return
 		}
 		writeJSON(w, t.State(time.Now()))
+	})
+	m.HandleFunc("POST /api/chat", func(w http.ResponseWriter, r *http.Request) {
+		var q struct {
+			Op string          `json:"op"`
+			P  json.RawMessage `json:"p"`
+		}
+		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&q) != nil {
+			fail(w, "الرسالة كبيرة أو مش سليمة")
+			return
+		}
+		b, err := t.Chat(q.Op, q.P)
+		if err != nil {
+			fail(w, err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Write(b)
+	})
+	m.HandleFunc("GET /api/site", func(w http.ResponseWriter, r *http.Request) {
+		c, err := getConfig()
+		if err != nil {
+			fail(w, err.Error())
+			return
+		}
+		writeJSON(w, map[string]any{"url": c.URL, "key": c.Key, "update": c.Version != "" && c.Version != appVersion, "page": server + "/start.html"})
 	})
 	m.HandleFunc("POST /api/link", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]string{"url": server + "/?as=employee&app=" + newState()})
